@@ -52,13 +52,13 @@ QList<Problem> check(const QString &configDir, const std::function<bool(const QS
     for (const QFileInfo &fi : scenes.entryInfoList({QStringLiteral("*.json")}, QDir::Files, QDir::Name | QDir::IgnoreCase)) {
         QString why;
         if (!collectionReadable(fi.absoluteFilePath(), &why))
-            out.append({QStringLiteral("collection"), fi.completeBaseName(), fi.absoluteFilePath(), why});
+            out.append(Problem{QStringLiteral("collection"), fi.completeBaseName(), fi.absoluteFilePath(), why});
     }
     const QDir profiles(configDir + QStringLiteral("/profiles"));
     for (const QString &id : profiles.entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDir::Name)) {
         const QString path = profiles.filePath(id) + QStringLiteral("/profile.json");
         if (QFile::exists(path) && !profileReadable(path))
-            out.append({QStringLiteral("profile"), id, path, tr("damaged or from a newer version")});
+            out.append(Problem{QStringLiteral("profile"), id, path, tr("damaged or from a newer version")});
     }
     return out;
 }

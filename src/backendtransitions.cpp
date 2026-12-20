@@ -71,7 +71,7 @@ void Backend::addQuickTransition(const QString &transition, int durationMs) {
     auto quick = m_production.collection().quickTransitions;
     for (const QuickTransition &q : quick)
         if (q.transition == transition && q.durationMs == durationMs) return;
-    quick.append({transition, durationMs});
+    quick.append(QuickTransition{transition, durationMs});
     m_production.setQuickTransitions(quick);
 }
 

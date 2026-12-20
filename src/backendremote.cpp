@@ -213,11 +213,11 @@ const SceneItem *Backend::remoteItem(const Scene &scene, int number, int *index)
 
 QList<Backend::RemoteInput> Backend::remoteInputs() const {
     QList<RemoteInput> out;
-    if (desktopAdded()) out.append({QStringLiteral("desktop"), tr("Desktop audio"), QStringLiteral("pulse_output_capture"), true});
-    if (microphoneAdded()) out.append({QStringLiteral("microphone"), tr("Microphone"), QStringLiteral("pulse_input_capture"), true});
-    for (const SourceDef &d : m_session.profile().globalAudioDevices) out.append({d.id, d.name, wireKind(d.kind), true});
+    if (desktopAdded()) out.append(RemoteInput{QStringLiteral("desktop"), tr("Desktop audio"), QStringLiteral("pulse_output_capture"), true});
+    if (microphoneAdded()) out.append(RemoteInput{QStringLiteral("microphone"), tr("Microphone"), QStringLiteral("pulse_input_capture"), true});
+    for (const SourceDef &d : m_session.profile().globalAudioDevices) out.append(RemoteInput{d.id, d.name, wireKind(d.kind), true});
     for (const SourceDef &s : m_production.collection().sources)
-        if (s.kind != QLatin1String("studio") && s.kind != QLatin1String("group")) out.append({s.id, s.name, wireKind(s.kind), s.hasAudio()});
+        if (s.kind != QLatin1String("studio") && s.kind != QLatin1String("group")) out.append(RemoteInput{s.id, s.name, wireKind(s.kind), s.hasAudio()});
     return out;
 }
 
@@ -419,7 +419,7 @@ void Backend::remoteRequest(const QString &type, const QJsonObject &d, const Rem
         // Each one waits for a picture at full size: a few at a time.
         if (m_remoteShots.size() >= 8) return done(refuse(RemoteControl::RequestProcessingFailed, QStringLiteral("Too many screenshots at once; try again.")));
         const QString id = QStringLiteral("remote-%1").arg(++m_screenshotSerial);
-        m_remoteShots.insert(id, {done, format, w, h, quality});
+        m_remoteShots.insert(id, RemoteShot{done, format, w, h, quality});
         m_session.requestSnapshot(id, shows, target);
 
     // Scenes
@@ -992,21 +992,21 @@ Backend::RemoteSeen Backend::remoteSnapshot() {
     s.collections = m_remoteCollectionNames;
     s.profiles = m_remoteProfileNames;
     for (const Scene &scene : c.scenes) {
-        if (!scene.group) s.scenes.append({scene.id, scene.name});
+        if (!scene.group) s.scenes.append(QPair<QString, QString>{scene.id, scene.name});
         for (int i = 0; i < scene.items.size(); ++i) {
             const SceneItem &item = scene.items[i];
-            s.items.insert(item.id, {{"scene", scene.id}, {"source", item.source}, {"visible", item.visible}, {"locked", item.locked}, {"index", i}});
+            s.items.insert(item.id, QVariantMap{{"scene", scene.id}, {"source", item.source}, {"visible", item.visible}, {"locked", item.locked}, {"index", i}});
         }
     }
     for (const RemoteInput &i : remoteInputs()) {
-        s.inputs.insert(i.id, {{"name", i.name}, {"kind", i.kind}, {"audio", i.audio}, {"muted", i.audio && remoteMuted(i)}, {"volume", i.audio ? remoteVolume(i) : 1.0}});
+        s.inputs.insert(i.id, QVariantMap{{"name", i.name}, {"kind", i.kind}, {"audio", i.audio}, {"muted", i.audio && remoteMuted(i)}, {"volume", i.audio ? remoteVolume(i) : 1.0}});
         const SourceDef *source = c.source(i.id);
         if (!source) continue;
         const QVariantList filters = source->settings.value(QStringLiteral("videoFilters")).toList();
         for (const QVariant &f : filters) {
             const QVariantMap filter = f.toMap();
             s.filters.insert(source->id + QLatin1Char('/') + filter.value("id").toString(),
-                             {{"source", source->name}, {"name", filterName(filter)}, {"enabled", filter.value("enabled", true).toBool()}});
+                             QVariantMap{{"source", source->name}, {"name", filterName(filter)}, {"enabled", filter.value("enabled", true).toBool()}});
         }
         if (source->kind == QLatin1String("media")) s.media.insert(source->id, m_session.mediaPlayback(source->id).value("state").toString());
     }

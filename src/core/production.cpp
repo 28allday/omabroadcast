@@ -176,7 +176,7 @@ QString Production::addScene(const QString &name, bool show) {
     QString id;
     edit(tr("Add studio"), {}, [&](Collection &c) {
         id = c.makeId(QLatin1Char('c'));
-        c.scenes.append({id, name, {}});
+        c.scenes.append(Scene{id, name, {}});
     });
     if (show) setCurrentScene(id);
     return id;
@@ -288,9 +288,9 @@ QString Production::addSource(const QString &kind, const QString &name, const QV
         Scene *scene = c.current();
         if (!scene) return;
         const QString sourceId = c.makeId(QLatin1Char('s'));
-        c.sources.append({sourceId, kind, name, settings});
+        c.sources.append(SourceDef{sourceId, kind, name, settings});
         itemId = c.makeId(QLatin1Char('i'));
-        scene->items.append({itemId, sourceId, transform, true, false});
+        scene->items.append(SceneItem{itemId, sourceId, transform, true, false});
     });
     if (!itemId.isEmpty()) select({itemId});
     return itemId;
@@ -306,7 +306,7 @@ QString Production::addExistingSource(const QString &sourceId, const Transform &
         if (source->kind == "studio" && (shown.isEmpty() || !c.scene(shown) || c.scene(shown)->group)) return;
         if (!shown.isEmpty() && c.shows(shown, scene->id)) return;
         itemId = c.makeId(QLatin1Char('i'));
-        scene->items.append({itemId, sourceId, transform, true, false});
+        scene->items.append(SceneItem{itemId, sourceId, transform, true, false});
     });
     if (!itemId.isEmpty()) select({itemId});
     return itemId;
@@ -549,12 +549,12 @@ QString Production::groupItems(const QStringList &itemIds, const QRectF &box) {
         const QString source = c.makeId(QLatin1Char('s'));
         int n = 1;
         for (const SourceDef &s : c.sources) n += s.kind == QLatin1String("group") ? 1 : 0;
-        c.sources.append({source, QStringLiteral("group"), tr("Group %1").arg(n), {{QStringLiteral("studio"), inner.id}}});
+        c.sources.append(SourceDef{source, QStringLiteral("group"), tr("Group %1").arg(n), {{QStringLiteral("studio"), inner.id}}});
         Transform t;
         t.x = box.x();
         t.y = box.y();
         groupItem = c.makeId(QLatin1Char('i'));
-        owner->items.insert(std::clamp(at, 0, int(owner->items.size())), {groupItem, source, t, true, false});
+        owner->items.insert(std::clamp(at, 0, int(owner->items.size())), SceneItem{groupItem, source, t, true, false});
         // Last: adding a studio may move the others, and `owner` points into them.
         c.scenes.append(inner);
     });
@@ -616,7 +616,7 @@ QString Production::addTransition(const QString &name, const QVariantMap &settin
     QString id;
     edit(tr("Add transition"), {}, [&](Collection &c) {
         id = c.makeId('t');
-        c.transitions.append({id, name, Transitions::normalized(settings)});
+        c.transitions.append(TransitionDef{id, name, Transitions::normalized(settings)});
     });
     return id;
 }
@@ -670,7 +670,7 @@ void Production::setQuickTransitions(const QVector<QuickTransition> &quick) {
     edit(tr("Change quick transitions"), {}, [&](Collection &c) {
         c.quickTransitions.clear();
         for (const QuickTransition &q : quick)
-            if (Transitions::exists(c, q.transition)) c.quickTransitions.append({q.transition, std::clamp(q.durationMs, 0, 20000)});
+            if (Transitions::exists(c, q.transition)) c.quickTransitions.append(QuickTransition{q.transition, std::clamp(q.durationMs, 0, 20000)});
     });
 }
 

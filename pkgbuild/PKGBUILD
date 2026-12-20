@@ -1,8 +1,8 @@
 # Maintainer: 28allday
 
 pkgname=omabroadcast
-pkgver=0.1.0
-pkgrel=62
+pkgver=0.1.1
+pkgrel=1
 pkgdesc='Record, stream and compose live video on Omarchy'
 # x86-64 only: the carried FFmpeg is built with nasm and NVIDIA's encoders.
 arch=('x86_64')

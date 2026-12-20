@@ -58,7 +58,7 @@ void Backend::pasteVideoFilters(const QString &sourceId) {
 
 void Backend::findKeyBackdrop(const QString &sourceId, const QString &filterId, double x, double y) {
     const QString id = QStringLiteral("backdrop-%1").arg(++m_backdropSerial);
-    m_backdropAsks.insert(id, {sourceId, filterId, x, y, m_production.generation()});
+    m_backdropAsks.insert(id, BackdropAsk{sourceId, filterId, x, y, m_production.generation()});
     m_session.requestSnapshot(id, QStringLiteral("sourceInput"), sourceId);
 }
 

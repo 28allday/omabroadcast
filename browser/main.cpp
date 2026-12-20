@@ -16,7 +16,9 @@
 #include <QTimer>
 #include <QUrl>
 #include <QWheelEvent>
+#include <QtWebEngineQuick/QQuickWebEngineProfile>
 #include <QtWebEngineQuick/qtwebenginequickglobal.h>
+#include <QtWebEngineQuick/qtwebenginequickversion.h>
 
 #include "capture/browser_wire.h"
 
@@ -201,8 +203,13 @@ private:
 
 int main(int argc, char *argv[]) {
     // `--check`: the app asking whether this machine can run pages at all
-    // (the program starts only when Qt WebEngine is installed).
-    if (argc > 1 && std::strcmp(argv[1], "--check") == 0) { std::puts("ok"); return 0; }
+    // (the program starts only when Qt WebEngine is installed; naming a public
+    // symbol from it keeps the library linked even under `--as-needed`).
+    if (argc > 1 && std::strcmp(argv[1], "--check") == 0) {
+        if (!QQuickWebEngineProfile::staticMetaObject.className()) return 1;
+        std::puts("ok");
+        return 0;
+    }
     int socket = -1;
     QString storage;
     for (int i = 1; i + 1 < argc; ++i) {
@@ -219,7 +226,10 @@ int main(int argc, char *argv[]) {
     // Nothing here is ever shown: the page draws into memory.
     qputenv("QT_QPA_PLATFORM", "offscreen");
     qputenv("QT_QUICK_BACKEND", "software");
+    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+#if QTWEBENGINEQUICK_VERSION < QT_VERSION_CHECK(6, 12, 0)
     QtWebEngineQuick::initialize();
+#endif
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("omabroadcast-browser"));
     app.setDesktopFileName(QStringLiteral("omabroadcast"));

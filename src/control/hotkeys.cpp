@@ -125,7 +125,7 @@ void Hotkeys::bindGlobal() {
         QVariantMap properties{{"description", binding.description}};
         const auto trigger = portalTrigger(binding.key);
         if (!trigger.isEmpty()) properties["preferred_trigger"] = trigger;
-        shortcuts.append({binding.id, properties});
+        shortcuts.append(PortalShortcut{binding.id, properties});
     }
     m_global.bind(shortcuts);
 }

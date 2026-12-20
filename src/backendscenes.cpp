@@ -132,9 +132,9 @@ void Backend::loadCollection() {
     for (const SourceEntry &old : std::as_const(profile.legacySources)) {
         const QString id = c.makeId(QLatin1Char('s'));
         const bool window = old.types & ScreenCastPortal::Window;
-        c.sources.append({id, window ? QStringLiteral("window") : QStringLiteral("display"), old.name,
-                          {{QStringLiteral("cursor"), old.cursor}}});
-        scene.items.append({c.makeId(QLatin1Char('i')), id, canvasFit(), true, false});
+        c.sources.append(SourceDef{id, window ? QStringLiteral("window") : QStringLiteral("display"), old.name,
+                                   {{QStringLiteral("cursor"), old.cursor}}});
+        scene.items.append(SceneItem{c.makeId(QLatin1Char('i')), id, canvasFit(), true, false});
         if (!old.restoreToken.isEmpty()) profile.restoreTokens.insert(id, old.restoreToken);
     }
     c.scenes.append(scene);
@@ -245,7 +245,7 @@ QList<Backend::GroupStep> Backend::groupSteps(const QString &itemId) const {
                     parent = &s;
                 }
         if (!shower) break;
-        steps.append({itemMapping(shower->transform, owner->width, owner->height), shower->locked});
+        steps.append(GroupStep{itemMapping(shower->transform, owner->width, owner->height), shower->locked});
         owner = parent;
     }
     return steps;

@@ -69,10 +69,10 @@ void registerFilterTypes() {
 QVariant filtersFor(const QString &name, const QStringList &patterns) {
     FilterRules rules;
     for (const QString &pattern : patterns)
-        rules.append({0u, pattern});
+        rules.append(FilterRule{0u, pattern});
 
     FileFilters filters;
-    filters.append({name.isEmpty() ? QStringLiteral("Files") : name, rules});
+    filters.append(FileFilter{name.isEmpty() ? QStringLiteral("Files") : name, rules});
     return QVariant::fromValue(filters);
 }
 

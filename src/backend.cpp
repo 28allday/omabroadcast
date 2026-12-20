@@ -1136,7 +1136,7 @@ void Backend::refreshHotkeys() {
         for (bool talk : {true, false}) {
             if (!settings.value(talk ? "pushToTalk" : "pushToMute").toBool()) continue;
             const QString action = talk ? "talk" : "mute";
-            bindings.append({target+":"+action, target, talk ? tr("%1 — hold to talk").arg(name) : tr("%1 — hold to mute").arg(name),
+            bindings.append(Hotkeys::Binding{target+":"+action, target, talk ? tr("%1 — hold to talk").arg(name) : tr("%1 — hold to mute").arg(name),
                 talk, QKeySequence::fromString(settings.value(talk ? "talkShortcut" : "muteShortcut").toString(), QKeySequence::PortableText), {}, {}});
         }
     };

@@ -91,7 +91,7 @@ void RegionDrawer::park() {
         const QString address = c.value(QStringLiteral("address")).toString();
         if (address.isEmpty() || workspace.isEmpty() || workspace == QLatin1String(kAside)) continue;
         moveWindow(QLatin1String(kAside), address);
-        m_parked.append({address, workspace});
+        m_parked.append(Parked{address, workspace});
     }
 }
 

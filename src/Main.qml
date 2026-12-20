@@ -905,8 +905,8 @@ ApplicationWindow {
                     function reload() { if (page.item) page.item.reload() }
                     // Its page, once the shared profile is there.
                     function load() {
-                        if (page.status === Loader.Null && webProfile.item)
-                            page.setSource("qrc:/BrowserDockView.qml", { sharedProfile: webProfile.item, address: webDock.url })
+                        if (page.status === Loader.Null && webProfile.item && webProfile.item.profile)
+                            page.setSource("qrc:/BrowserDockView.qml", { sharedProfile: webProfile.item.profile, address: webDock.url })
                     }
                     Component.onCompleted: load()
                     Connections { target: webProfile; function onLoaded() { webDock.load() } }

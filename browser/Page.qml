@@ -16,12 +16,20 @@ WebEngineView {
     settings.showScrollBars: false
     settings.focusOnNavigationEnabled: false
     // Each source keeps its own sign-ins and site data, in the folder the
-    // app gives (a named profile is kept on disk).
-    profile: WebEngineProfile {
-        storageName: "omabroadcast-browser"
-        persistentStoragePath: view.storage
-        cachePath: view.storage === "" ? "" : view.storage + "/cache"
+    // app gives (a named profile is kept on disk). Uses WebEngineProfilePrototype
+    // on Qt 6.9+ (direct QML WebEngineProfile creation is deprecated there) and
+    // falls back to WebEngineProfile on earlier Qt 6.
+    function makeProfile(path) {
+        const props = 'storageName: "omabroadcast-browser"; persistentStoragePath: '
+                    + JSON.stringify(path) + '; cachePath: '
+                    + JSON.stringify(path === "" ? "" : path + "/cache")
+        try {
+            return Qt.createQmlObject('import QtWebEngine; WebEngineProfilePrototype { ' + props + ' }', view).instance()
+        } catch (e) {
+            return Qt.createQmlObject('import QtWebEngine; WebEngineProfile { ' + props + ' }', view)
+        }
     }
+    profile: makeProfile(storage)
 
     // The custom CSS goes in after the page's own, again on every load.
     function cssCode(text) {

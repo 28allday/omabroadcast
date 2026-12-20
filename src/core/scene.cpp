@@ -252,9 +252,9 @@ Collection Collection::fromJson(const QJsonObject &json) {
     }
     for (const QJsonValue &v : json.value(QStringLiteral("sources")).toArray()) {
         const QJsonObject o = v.toObject();
-        c.sources.append({o.value(QStringLiteral("id")).toString(), o.value(QStringLiteral("kind")).toString(),
-                          o.value(QStringLiteral("name")).toString(),
-                          o.value(QStringLiteral("settings")).toObject().toVariantMap()});
+        c.sources.append(SourceDef{o.value(QStringLiteral("id")).toString(), o.value(QStringLiteral("kind")).toString(),
+                                   o.value(QStringLiteral("name")).toString(),
+                                   o.value(QStringLiteral("settings")).toObject().toVariantMap()});
     }
     for (const QJsonValue &v : json.value(QStringLiteral("scenes")).toArray()) {
         const QJsonObject o = v.toObject();
@@ -285,8 +285,8 @@ Collection Collection::fromJson(const QJsonObject &json) {
         const QJsonObject o = v.toObject();
         const QString id = o.value(QStringLiteral("id")).toString();
         if (id.isEmpty() || id == QLatin1String("cut") || id == QLatin1String("fade") || c.transition(id)) continue;
-        c.transitions.append({id, o.value(QStringLiteral("name")).toString(),
-                              o.value(QStringLiteral("settings")).toObject().toVariantMap()});
+        c.transitions.append(TransitionDef{id, o.value(QStringLiteral("name")).toString(),
+                                           o.value(QStringLiteral("settings")).toObject().toVariantMap()});
     }
     auto known = [&c](const QString &id) { return id == QLatin1String("cut") || id == QLatin1String("fade") || c.transition(id); };
     c.currentTransition = json.value(QStringLiteral("currentTransition")).toString(c.currentTransition);
@@ -297,7 +297,7 @@ Collection Collection::fromJson(const QJsonObject &json) {
         for (const QJsonValue &v : json.value(QStringLiteral("quickTransitions")).toArray()) {
             const QJsonObject o = v.toObject();
             const QString id = o.value(QStringLiteral("transition")).toString();
-            if (known(id)) c.quickTransitions.append({id, std::clamp(o.value(QStringLiteral("durationMs")).toInt(300), 0, 20000)});
+            if (known(id)) c.quickTransitions.append(QuickTransition{id, std::clamp(o.value(QStringLiteral("durationMs")).toInt(300), 0, 20000)});
         }
     }
     for (Scene &sc : c.scenes)

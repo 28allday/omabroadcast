@@ -171,11 +171,11 @@ QList<AppLog::Line> AppLog::readFile(const QString &path) {
                 line.text = m.captured(3);
                 out.append(line);
             } else if (fatal.match(row).hasMatch()) {
-                out.append({0, Fatal, row});
+                out.append(Line{0, Fatal, row});
             } else if (row.startsWith(QLatin1Char('\t')) && !out.isEmpty()) {
                 out.last().text += QLatin1Char('\n') + row.mid(1);
             } else if (!row.isEmpty()) {
-                out.append({0, Info, row});
+                out.append(Line{0, Info, row});
             }
         }
     }
